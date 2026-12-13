@@ -17,7 +17,7 @@ b{font-size:13px;letter-spacing:2px;color:#59f2cf}h1{line-height:1.15;font-size:
 <script>
 const id=location.hash.slice(1),btn=document.querySelector('#open'),info=document.querySelector('#info'),setup=document.querySelector('#setup'),copy=document.querySelector('#copy'),result=document.querySelector('#result');
 const base='https://github.com/marciobianco1979/gps-rio-seguro/releases/download/';
-let apk=base+'v0.12.3/GPS-Rio-0.12.3.apk';
+let apk=base+'v0.13/GPS-Rio-0.13.apk';
 const time=Number(id.slice(0,13));
 if(/^[0-9]{13}[.][A-Za-z0-9_-]{43}$/.test(id)){
  function state(){
@@ -41,7 +41,7 @@ if(/^[0-9]{13}[.][A-Za-z0-9_-]{43}$/.test(id)){
  };
  if(location.protocol==='https:'&&time>Date.now())fetch('https://api.github.com/repos/marciobianco1979/gps-rio-seguro/releases/latest',{referrerPolicy:'no-referrer'}).then(r=>r.json()).then(r=>{
   const m=/^v0[.]([0-9]+)(?:[.]([0-9]+))?$/.exec(r.tag_name);
-  if(!m||+m[1]<12||(+m[1]===12&&+(m[2]||0)<3))return;
+  if(!m||+m[1]<13)return;
   const file=r.assets.find(x=>x.browser_download_url.startsWith(base+r.tag_name+'/')&&x.name.endsWith('.apk'));
   if(file)apk=file.browser_download_url;
  }).catch(()=>{});
