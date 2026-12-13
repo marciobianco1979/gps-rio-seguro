@@ -1,0 +1,49 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Acompanhar viagem • GPS Rio Seguro</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at top,#124255,#071529 75%);color:#f8fcff;font:16px/1.5 system-ui;margin:0;min-height:100vh;display:grid;place-items:center}
+main{width:min(448px,94%);padding:28px 22px;background:#101f34;border-radius:26px;border:1px solid #29445c}
+b{font-size:13px;letter-spacing:2px;color:#59f2cf}h1{line-height:1.15;font-size:30px;margin:22px 0 12px}p,small{color:#c6d5e4}a,button{display:block;width:100%;text-align:center;font:inherit;font-weight:700;padding:14px 6px;text-decoration:none;border-radius:15px;color:#60f4cc;border:1px solid #41627a;background:transparent;margin:14px 0;cursor:pointer}button{background:#60f4cc;color:#0c2130}#help{border:0;font-size:14px;padding:4px}#result{color:#ffde90}small{display:block}strong{color:white}[hidden]{display:none}
+</style>
+<main><b>GPS RIO SEGURO</b><h1>Acompanhar viagem</h1>
+<p id="info">Abra o link completo enviado pelo motorista para ver a viagem.</p>
+<a id="open" hidden>Abrir viagem no aplicativo</a>
+<section id="setup" hidden><strong>Primeira instalação no Android?</strong>
+<p>O botão copia o convite privado e baixa o APK. Confirme a instalação e toque em <strong>Abrir</strong>. Não copie outro texto nesse intervalo.</p>
+<button id="copy">Copiar convite e baixar</button>
+<small>O GPS verifica a área de transferência na primeira abertura para recuperar esta viagem. Não compartilhe o código com outras pessoas.</small>
+</section>
+<p role="status" id="result"></p>
+<a id="help" href="https://github.com/marciobianco1979/gps-rio-seguro/releases/latest" target="_blank" rel="noopener noreferrer">Ver versões disponíveis no GitHub</a></main>
+<script>
+const id=location.hash.slice(1),btn=document.querySelector('#open'),info=document.querySelector('#info'),setup=document.querySelector('#setup'),copy=document.querySelector('#copy'),result=document.querySelector('#result');
+const base='https://github.com/marciobianco1979/gps-rio-seguro/releases/download/';
+let apk=base+'v0.12.3/GPS-Rio-0.12.3.apk';
+const time=Number(id.slice(0,13));
+if(/^[0-9]{13}[.][A-Za-z0-9_-]{43}$/.test(id)){
+ function state(){
+  if(time<=Date.now()){info.textContent='Convite expirado. Peça um novo link ao motorista.';btn.hidden=setup.hidden=true;result.textContent='';return}
+  info.textContent='Convite válido até '+new Date(time).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'. A primeira posição pode levar até 75 segundos.';
+  const fallback=location.origin+location.pathname+'?instalar=1#'+id;
+  btn.href='intent://viagem/'+id+'#Intent;scheme=gpsrioseguro;package=br.app.rioseguro.piloto;S.browser_fallback_url='+encodeURIComponent(fallback)+';end';
+  btn.hidden=setup.hidden=false
+ }
+ state();setInterval(state,5000);
+ if(location.search==='?instalar=1'&&time>Date.now())result.textContent='Se o aplicativo ainda não está instalado, toque em Copiar convite e baixar.';
+ copy.onclick=async()=>{
+  if(time<=Date.now()){state();return}
+  try{
+   await navigator.clipboard.writeText('GPS-RIO-TRIP:'+id);
+   result.textContent='Convite copiado. Instale e toque em Abrir. Se a viagem não aparecer, volte aqui e toque em Abrir viagem no aplicativo.'
+  }catch(e){
+   result.textContent='O navegador não permitiu copiar. Após instalar, volte a esta página e toque em Abrir viagem no aplicativo.'
+  }
+  location.assign(apk)
+ };
+ if(location.protocol==='https:'&&time>Date.now())fetch('https://api.github.com/repos/marciobianco1979/gps-rio-seguro/releases/latest',{referrerPolicy:'no-referrer'}).then(r=>r.json()).then(r=>{
+  const m=/^v0[.]([0-9]+)(?:[.]([0-9]+))?$/.exec(r.tag_name);
+  if(!m||+m[1]<12||(+m[1]===12&&+(m[2]||0)<3))return;
+  const file=r.assets.find(x=>x.browser_download_url.startsWith(base+r.tag_name+'/')&&x.name.endsWith('.apk'));
+  if(file)apk=file.browser_download_url;
+ }).catch(()=>{});
+}
+</script></html>
